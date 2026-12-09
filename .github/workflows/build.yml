@@ -20,13 +20,15 @@ jobs:
         brew install ldid xz
       timeout-minutes: 10
 
-    - name: Install Theos
+    - name: Build Tweak
       run: |
-        export THEOS=~/theos
-        git clone --recursive https://github.com/theos/theos.git ~/theos
-        echo "THEOS=$HOME/theos" >> $GITHUB_ENV
-        echo "PATH=$HOME/theos/bin:$PATH" >> $GITHUB_ENV
-      timeout-minutes: 10
+        export THEOS=$HOME/theos
+        export PATH=$HOME/theos/bin:$PATH
+        make clean
+        make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless 2>&1
+        echo "Build complete. Packages:"
+        ls -lh packages/ 2>/dev/null || echo "No packages dir"
+      timeout-minutes: 15
 
     - name: Install iOS SDK
       run: |
