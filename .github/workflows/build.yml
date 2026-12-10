@@ -10,7 +10,7 @@ jobs:
   build:
     name: Build iOS Tweak
     runs-on: macos-latest
-    
+
     steps:
     - name: Checkout
       uses: actions/checkout@v4
@@ -20,38 +20,32 @@ jobs:
         brew install ldid xz
       timeout-minutes: 10
 
-    - name: Build Tweak
+    - name: Install Theos
       run: |
-        export THEOS=$HOME/theos
-        export PATH=$HOME/theos/bin:$PATH
-        make clean
-        make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless 2>&1
-        echo "Build complete. Packages:"
-        ls -lh packages/ 2>/dev/null || echo "No packages dir"
-      timeout-minutes: 15
+        git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+        echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+        echo "$HOME/theos/bin" >> "$GITHUB_PATH"
+      timeout-minutes: 10
 
     - name: Install iOS SDK
       run: |
         curl -fsSL https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS16.5.sdk.tar.xz -o /tmp/sdk.tar.xz
-        mkdir -p $HOME/theos/sdks
-        tar -xf /tmp/sdk.tar.xz -C $HOME/theos/sdks
+        mkdir -p "$THEOS/sdks"
+        tar -xf /tmp/sdk.tar.xz -C "$THEOS/sdks"
         echo "Installed SDKs:"
-        ls $HOME/theos/sdks/
+        ls "$THEOS/sdks/"
       timeout-minutes: 10
 
     - name: Debug THEOS
       run: |
-        export THEOS=$HOME/theos
         echo "THEOS=$THEOS"
         ls -la "$THEOS" || echo "THEOS folder not found!"
         ls -la "$THEOS/makefiles" || echo "makefiles folder not found!"
 
     - name: Build Tweak
       run: |
-        export THEOS=$HOME/theos
-        export PATH=$HOME/theos/bin:$PATH
         make clean
-        make package FINALPACKAGE=1 2>&1
+        make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless 2>&1
         echo "Build complete. Packages:"
         ls -lh packages/ 2>/dev/null || echo "No packages dir"
       timeout-minutes: 15
