@@ -39,6 +39,13 @@ jobs:
         ls $HOME/theos/sdks/
       timeout-minutes: 10
 
+    - name: Debug THEOS
+      run: |
+        export THEOS=$HOME/theos
+        echo "THEOS=$THEOS"
+        ls -la "$THEOS" || echo "THEOS folder not found!"
+        ls -la "$THEOS/makefiles" || echo "makefiles folder not found!"
+
     - name: Build Tweak
       run: |
         export THEOS=$HOME/theos
